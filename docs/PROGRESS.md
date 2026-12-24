@@ -1,6 +1,6 @@
 # NeuroCore progress
 
-Phase 00 passed on retry. The original setup attempt is recorded below.
+Phase 01 passed. The original setup attempts are recorded below.
 
 Append one short entry per attempt. Keep prior results when retrying.
 
@@ -34,3 +34,17 @@ Append one short entry per attempt. Keep prior results when retrying.
 
 - Verified Python 3.12.10 in `.venv`, editable NeuroCore 0.1.0 from `src/neurocore/__init__.py`, NumPy 2.5.5, pytest 9.2.0 and pip 25.0.1. No broken requirements. Smoke test 1 passed (0.03s), full suite 1 passed (0.02s).
 - No skips or remaining blockers. Exact path equality needs no seed or tolerance. Explain how the interpreter selects dependencies and how an editable install points to local source.
+
+## Phase 01 - Passed (2026-12-23)
+
+- Added `src/neurocore/tensor.py` and `tests/test_tensor.py`. Exported Tensor in `src/neurocore/__init__.py`. Each tensor owns a writable float64 copy. Arithmetic broadcasts, and both operands of `@` must have rank at least two.
+- Local Python 3.12.10 and NumPy 2.5.5. From the project root, the prerequisite passed (1 test), focused suite passed (24 tests, 0.33s) and full suite passed (25 tests, 0.30s). Example returned `[[14., 25.], [20., 31.]]` with shape (2, 2).
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q tests/test_import.py
+.\.venv\Scripts\python.exe -m pytest -q tests/test_tensor.py
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -c "from neurocore import Tensor; x=Tensor([[1,2,3],[4,5,6]]); w=Tensor([[1,0],[0,1],[1,1]]); print(x @ w + Tensor([10,20]))"
+```
+
+- Fixed inputs require no seed. Compare exact shapes and values because the reference uses the same float64 NumPy operations in the same order. No skips or blockers. Explain bias broadcasting, reflected division and how `*` differs from `@`. Gradients remain out of scope.
